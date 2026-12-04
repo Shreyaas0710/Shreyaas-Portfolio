@@ -1,21 +1,35 @@
-import { useCallback } from "react";
-import Particles from "@tsparticles/react";
+import { useEffect, useState } from "react";
+import Particles, { initParticlesEngine } from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim";
-import type { Engine } from "@tsparticles/engine";
 
 interface ParticleBackgroundProps {
   id?: string;
 }
 
 export function ParticleBackground({ id = "tsparticles" }: ParticleBackgroundProps) {
-  const particlesInit = useCallback(async (engine: Engine) => {
-    await loadSlim(engine);
+  const [init, setInit] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    initParticlesEngine(async (engine) => {
+      await loadSlim(engine);
+    }).then(() => {
+      if (active) {
+        setInit(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
+
+  if (!init) {
+    return null;
+  }
 
   return (
     <Particles
       id={id}
-      init={particlesInit}
       className="absolute inset-0 pointer-events-none"
       style={{ zIndex: 0 }}
       options={{

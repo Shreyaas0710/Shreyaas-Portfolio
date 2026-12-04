@@ -4,6 +4,7 @@ import { SectionHeading } from "./SectionHeading";
 import { Mail, Phone, Send } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import emailjs from '@emailjs/browser';
+import { track } from "@vercel/analytics/react";
 
 export function Contact() {
   const form = useRef<HTMLFormElement>(null);
@@ -13,7 +14,8 @@ export function Contact() {
   const sendEmail = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.current) return;
-    
+
+    track("contact_click", { method: "form" });
     setIsSending(true);
     setStatusMsg("");
 
@@ -50,7 +52,11 @@ export function Contact() {
               />
               
               <div className="space-y-8 mt-12">
-                <a href="mailto:05shreyaas@gmail.com" className="flex items-center gap-6 group">
+                <a
+                  href="mailto:05shreyaas@gmail.com"
+                  onClick={() => track("contact_click", { method: "email" })}
+                  className="flex items-center gap-6 group"
+                >
                   <div className="w-14 h-14 rounded-full glass-card border border-border bg-muted flex items-center justify-center group-hover:scale-110 group-hover:border-cyan-400 transition-all duration-300">
                     <Mail className="w-6 h-6 text-muted-foreground group-hover:text-cyan-500 transition-colors" />
                   </div>
@@ -60,7 +66,11 @@ export function Contact() {
                   </div>
                 </a>
                 
-                <a href="tel:+919444881062" className="flex items-center gap-6 group">
+                <a
+                  href="tel:+919444881062"
+                  onClick={() => track("contact_click", { method: "phone" })}
+                  className="flex items-center gap-6 group"
+                >
                   <div className="w-14 h-14 rounded-full glass-card border border-border bg-muted flex items-center justify-center group-hover:scale-110 group-hover:border-purple-400 transition-all duration-300">
                     <Phone className="w-6 h-6 text-muted-foreground group-hover:text-purple-500 transition-colors" />
                   </div>
@@ -76,6 +86,7 @@ export function Contact() {
                   href="https://github.com/Shreyaas0710" 
                   target="_blank" 
                   rel="noopener noreferrer"
+                  onClick={() => track("github_click", { location: "contact" })}
                   className="w-12 h-12 rounded-full border border-border bg-muted flex items-center justify-center hover:bg-foreground hover:text-background text-foreground transition-all duration-300"
                 >
                   <FaGithub className="w-5 h-5" />
@@ -84,6 +95,7 @@ export function Contact() {
                   href="https://www.linkedin.com/in/shreyaas0710" 
                   target="_blank" 
                   rel="noopener noreferrer"
+                  onClick={() => track("linkedin_click", { location: "contact" })}
                   className="w-12 h-12 rounded-full border border-border bg-muted flex items-center justify-center hover:bg-blue-600 hover:text-white text-foreground hover:border-transparent transition-all duration-300"
                 >
                   <FaLinkedin className="w-5 h-5" />

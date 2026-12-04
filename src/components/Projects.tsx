@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { SectionHeading } from "./SectionHeading";
 import { ArrowRight, Award } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
+import { track } from "@vercel/analytics/react";
 
 const PROJECTS = [
   {
@@ -104,11 +105,21 @@ export function Projects() {
 
                 <div className="flex items-center gap-4 pt-4 border-t border-border mt-auto">
                   {project.title !== "Menu Optimization System" ? (
-                    <a href={CODE_LINKS[project.title] ?? "#"} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-cyan-500 transition-colors">
+                    <a
+                      href={CODE_LINKS[project.title] ?? "#"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => track("project_click", { project: project.title })}
+                      className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-cyan-500 transition-colors"
+                    >
                       <FaGithub className="w-4 h-4" /> Code
                     </a>
                   ) : (
-                    <button className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-cyan-500 transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => track("project_click", { project: project.title })}
+                      className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-cyan-500 transition-colors"
+                    >
                       <FaGithub className="w-4 h-4" /> Code
                     </button>
                   )}

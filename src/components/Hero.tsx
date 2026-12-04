@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence, useSpring } from "framer-motion";
 import { Download, ArrowRight, Smartphone } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { track } from "@vercel/analytics/react";
 
 interface PersonaConfig {
   id: "aiEngineer" | "dataAnalyst";
@@ -233,6 +234,7 @@ export function Hero() {
           href={persona.resumeUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => track("resume_download", { persona: persona.id })}
           className={`inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold border transition-all duration-300 hover:scale-105 ${persona.buttonClass}`}
         >
           <Download className="w-4 h-4" />
@@ -252,6 +254,7 @@ export function Hero() {
             href="https://github.com/Shreyaas0710"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track("github_click", { location: "hero" })}
             className="w-11 h-11 rounded-full border border-border glass-card flex items-center justify-center text-muted-foreground hover:text-cyan-500 hover:border-cyan-500/50 hover:bg-cyan-500/10 transition-all duration-300"
             aria-label="GitHub Profile"
           >
@@ -261,6 +264,7 @@ export function Hero() {
             href="https://linkedin.com"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track("linkedin_click", { location: "hero" })}
             className="w-11 h-11 rounded-full border border-border glass-card flex items-center justify-center text-muted-foreground hover:text-blue-500 hover:border-blue-500/50 hover:bg-blue-500/10 transition-all duration-300"
             aria-label="LinkedIn Profile"
           >
