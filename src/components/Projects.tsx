@@ -3,6 +3,8 @@ import { SectionHeading } from "./SectionHeading";
 import { BookOpen, ExternalLink, Info } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { track } from "@vercel/analytics/react";
+import { staggerItemVariants, staggerVariants } from "@/lib/motion";
+import { TiltCard } from "./TiltCard";
 
 interface ProjectItem {
   title: string;
@@ -137,18 +139,24 @@ export function Projects() {
           subtitle="Selected software, AI-assisted, geospatial, blockchain, and data analytics projects with repository and publication links."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          variants={staggerVariants}
+          viewport={{ once: true, margin: "-80px" }}
+          className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+        >
           {PROJECTS.map((project, idx) => {
             const isLastOdd = PROJECTS.length % 2 === 1 && idx === PROJECTS.length - 1;
             return (
-              <motion.article
+              <TiltCard
                 key={project.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.45, delay: (idx % 2) * 0.06 }}
-                className={`surface-card surface-card-interactive rounded-2xl p-6 sm:p-8 flex flex-col h-full ${
-                  isLastOdd ? "lg:col-span-2" : ""
+                className={`h-full ${isLastOdd ? "lg:col-span-2" : ""}`}
+              >
+              <motion.article
+                variants={staggerItemVariants}
+                className={`project-card surface-card surface-card-interactive rounded-xl p-5 sm:p-6 flex flex-col h-full ${
+                  idx === 1 || idx === 2 ? "project-card-featured" : ""
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -162,16 +170,16 @@ export function Projects() {
                   )}
                 </div>
 
-                <h3 className="text-xl sm:text-2xl font-display font-bold text-foreground leading-snug">
+                <h3 className="text-xl sm:text-[1.35rem] font-display font-bold text-foreground leading-snug">
                   {project.title}
                 </h3>
 
-                <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
+                <p className="mt-2.5 text-sm text-muted-foreground leading-[1.65]">
                   {project.description}
                 </p>
 
                 <div
-                  className={`mt-5 grid gap-4 text-sm ${
+                  className={`mt-4 grid gap-4 text-sm ${
                     isLastOdd ? "md:grid-cols-3" : "grid-cols-1"
                   }`}
                 >
@@ -214,50 +222,62 @@ export function Projects() {
                   </div>
                 )}
 
-                <div className="mt-6 mb-6 flex flex-wrap gap-2">
+                <motion.div
+                  initial="hidden"
+                  whileInView="visible"
+                  variants={staggerVariants}
+                  viewport={{ once: true, margin: "-30px" }}
+                  className="mt-4 mb-5 flex flex-wrap gap-2"
+                >
                   {project.technologies.map((tech) => (
-                    <span
+                    <motion.span
                       key={tech}
-                      className="skill-chip px-2.5 py-1 rounded-md text-xs font-medium"
+                      variants={staggerItemVariants}
+                      className="project-tag px-2.5 py-1 rounded-md text-xs font-medium"
                     >
                       {tech}
-                    </span>
+                    </motion.span>
                   ))}
-                </div>
+                </motion.div>
 
                 <div className="pt-5 border-t border-border flex flex-wrap items-center gap-3 mt-auto">
-                  <a
+                  <motion.a
                     href={project.codeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => track("project_click", { project: project.title })}
-                    className="btn-secondary-surface inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold hover:text-primary transition-colors"
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.985 }}
+                    className="project-secondary inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
                   >
                     <FaGithub className="w-4 h-4" aria-hidden="true" />
                     <span>{project.codeLabel ?? "View Code"}</span>
                     <ExternalLink className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
-                  </a>
+                  </motion.a>
 
                   {project.publicationUrl && (
-                    <a
+                    <motion.a
                       href={project.publicationUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      whileHover={{ y: -1 }}
+                      whileTap={{ scale: 0.985 }}
                       onClick={() =>
                         track("publication_click", { project: project.title })
                       }
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+                      className="project-primary inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
                     >
                       <BookOpen className="w-4 h-4" aria-hidden="true" />
                       <span>{project.publicationLabel ?? "Read Publication"}</span>
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                    </a>
+                    </motion.a>
                   )}
                 </div>
               </motion.article>
+              </TiltCard>
             );
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

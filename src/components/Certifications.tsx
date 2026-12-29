@@ -7,6 +7,8 @@ import {
   BookOpen,
   FileText,
 } from "lucide-react";
+import { staggerItemVariants, staggerVariants } from "@/lib/motion";
+import { TiltCard } from "./TiltCard";
 
 interface CertificationItem {
   title: string;
@@ -91,14 +93,17 @@ export function Certifications() {
               <span>Achievements</span>
             </h3>
 
-            <div className="space-y-4">
-              {ACHIEVEMENTS.map((item, idx) => (
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              variants={staggerVariants}
+              viewport={{ once: true, margin: "-60px" }}
+              className="space-y-4"
+            >
+              {ACHIEVEMENTS.map((item) => (
+                <TiltCard key={item.title}>
                 <motion.div
-                  key={item.title}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.4, delay: idx * 0.06 }}
+                  variants={staggerItemVariants}
                   className="surface-card surface-card-interactive rounded-xl p-5 flex items-start gap-4"
                 >
                   <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
@@ -128,8 +133,9 @@ export function Certifications() {
                     )}
                   </div>
                 </motion.div>
+                </TiltCard>
               ))}
-            </div>
+            </motion.div>
           </div>
 
           {/* Certifications */}
@@ -139,14 +145,17 @@ export function Certifications() {
               <span>Certifications</span>
             </h3>
 
-            <div className="space-y-3">
-              {CERTIFICATIONS.map((cert, idx) => (
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              variants={staggerVariants}
+              viewport={{ once: true, margin: "-60px" }}
+              className="space-y-3"
+            >
+              {CERTIFICATIONS.map((cert) => (
+                <TiltCard key={cert.title}>
                 <motion.div
-                  key={cert.title}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.4, delay: idx * 0.05 }}
+                  variants={staggerItemVariants}
                   className="surface-card surface-card-interactive rounded-xl p-4 sm:p-5 flex items-start gap-3.5"
                 >
                   <ShieldCheck
@@ -163,8 +172,9 @@ export function Certifications() {
                     </p>
                   </div>
                 </motion.div>
+                </TiltCard>
               ))}
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>

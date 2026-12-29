@@ -1,9 +1,11 @@
 import { useState, useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { SectionHeading } from "./SectionHeading";
 import { Mail, Globe, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import emailjs from "@emailjs/browser";
 import { track } from "@vercel/analytics/react";
+import { revealVariants, staggerItemVariants, staggerVariants } from "@/lib/motion";
 
 const EMAILJS_SERVICE_ID = "service_3wygfvk";
 const EMAILJS_TEMPLATE_ID = "template_mjjev05";
@@ -15,9 +17,15 @@ interface FormStatus {
 }
 
 export function Contact() {
+  const sectionRef = useRef<HTMLElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [isSending, setIsSending] = useState(false);
   const [status, setStatus] = useState<FormStatus | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const lightY = useTransform(scrollYProgress, [0, 1], [24, -24]);
 
   const sendEmail = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -82,10 +90,21 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="py-20 md:py-24 relative">
+    <section ref={sectionRef} id="contact" className="py-20 md:py-24 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="surface-card rounded-2xl p-6 sm:p-10 lg:p-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          variants={revealVariants}
+          viewport={{ once: true, margin: "-70px" }}
+          className="contact-panel surface-card rounded-2xl p-6 sm:p-10 lg:p-12"
+        >
+          <motion.div
+            aria-hidden="true"
+            style={{ y: lightY }}
+            className="absolute -right-20 -top-20 w-72 h-72 rounded-full border border-primary/10 pointer-events-none"
+          />
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             {/* Contact Information */}
             <div className="lg:col-span-5">
               <SectionHeading
@@ -93,9 +112,16 @@ export function Contact() {
                 subtitle="Open to roles, research collaborations, academic inquiries, and project discussions."
               />
 
-              <ul className="space-y-4">
-                <li>
-                  <a
+              <motion.ul
+                initial="hidden"
+                whileInView="visible"
+                variants={staggerVariants}
+                viewport={{ once: true, margin: "-40px" }}
+                className="space-y-4"
+              >
+                <motion.li variants={staggerItemVariants}>
+                  <motion.a
+                    whileHover={{ x: 4 }}
                     href="mailto:05shreyaas@gmail.com"
                     onClick={() => track("contact_click", { method: "email" })}
                     className="flex items-center gap-4 p-3 rounded-xl border border-transparent hover:border-border hover:bg-muted/60 transition-colors group"
@@ -111,11 +137,12 @@ export function Contact() {
                         05shreyaas@gmail.com
                       </p>
                     </div>
-                  </a>
-                </li>
+                  </motion.a>
+                </motion.li>
 
-                <li>
-                  <a
+                <motion.li variants={staggerItemVariants}>
+                  <motion.a
+                    whileHover={{ x: 4 }}
                     href="https://www.linkedin.com/in/shreyaas0710/"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -133,11 +160,12 @@ export function Contact() {
                         linkedin.com/in/shreyaas0710
                       </p>
                     </div>
-                  </a>
-                </li>
+                  </motion.a>
+                </motion.li>
 
-                <li>
-                  <a
+                <motion.li variants={staggerItemVariants}>
+                  <motion.a
+                    whileHover={{ x: 4 }}
                     href="https://github.com/Shreyaas0710"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -155,11 +183,12 @@ export function Contact() {
                         github.com/Shreyaas0710
                       </p>
                     </div>
-                  </a>
-                </li>
+                  </motion.a>
+                </motion.li>
 
-                <li>
-                  <a
+                <motion.li variants={staggerItemVariants}>
+                  <motion.a
+                    whileHover={{ x: 4 }}
                     href="https://shreyaas-portfolio.vercel.app/"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -176,9 +205,9 @@ export function Contact() {
                         shreyaas-portfolio.vercel.app
                       </p>
                     </div>
-                  </a>
-                </li>
-              </ul>
+                  </motion.a>
+                </motion.li>
+              </motion.ul>
 
               <p className="mt-6 text-xs text-muted-foreground leading-relaxed">
                 Location: India • Response via email is typically fastest.
@@ -186,7 +215,13 @@ export function Contact() {
             </div>
 
             {/* Contact Form */}
-            <div className="lg:col-span-7 bg-[#f4f2ec] dark:bg-muted/40 border border-border rounded-2xl p-6 sm:p-8">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              variants={revealVariants}
+              viewport={{ once: true, margin: "-60px" }}
+              className="lg:col-span-7 bg-muted/40 border border-border rounded-2xl p-6 sm:p-8"
+            >
               <h3 className="text-xl sm:text-2xl font-display font-bold text-foreground mb-2">
                 Send a Message
               </h3>
@@ -269,18 +304,20 @@ export function Contact() {
                   </div>
                 )}
 
-                <button
+                <motion.button
                   type="submit"
                   disabled={isSending}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.985 }}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm sm:text-base font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
                   <span>{isSending ? "Sending..." : "Send Message"}</span>
-                </button>
+                </motion.button>
               </form>
-            </div>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

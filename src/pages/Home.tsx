@@ -10,6 +10,7 @@ import { Certifications } from "@/components/Certifications";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { ParticleBackground } from "@/components/ParticleBackground";
+import { ScrollyCanvas } from "@/components/ScrollyCanvas";
 
 export default function Home() {
   return (
@@ -38,6 +39,7 @@ export default function Home() {
         <Navbar />
         <main id="main-content">
           <Hero />
+          <ScrollyCanvas />
           <About />
           <Skills />
           <Experience />

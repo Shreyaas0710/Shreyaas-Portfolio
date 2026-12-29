@@ -26,15 +26,19 @@ export function ThemeProvider({
   storageKey = "portfolio-ui-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  )
+  const [theme, setTheme] = useState<Theme>(() => {
+    const storedTheme = localStorage.getItem(storageKey)
+    return storedTheme === "light" || storedTheme === "dark"
+      ? storedTheme
+      : defaultTheme
+  })
 
   useEffect(() => {
     const root = window.document.documentElement
     
     root.classList.remove("light", "dark")
     root.classList.add(theme)
+    root.style.colorScheme = theme
   }, [theme])
 
   const value = {

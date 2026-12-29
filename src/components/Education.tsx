@@ -1,8 +1,18 @@
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { SectionHeading } from "./SectionHeading";
 import { GraduationCap, Calendar, MapPin, Award } from "lucide-react";
+import { revealVariants } from "@/lib/motion";
+import { TiltCard } from "./TiltCard";
 
 export function Education() {
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 75%", "end 45%"],
+  });
+  const lineScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
   return (
     <section id="education" className="py-20 md:py-24 relative">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -11,13 +21,21 @@ export function Education() {
           subtitle="Academic background in computer science and data science."
         />
 
-        <motion.article
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.45 }}
-          className="surface-card surface-card-interactive rounded-2xl p-6 sm:p-8 md:p-10"
-        >
+        <div ref={timelineRef} className="relative pl-6 sm:pl-8">
+          <div aria-hidden="true" className="absolute left-2 sm:left-3 top-2 bottom-2 w-px bg-border" />
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleY: lineScale, transformOrigin: "top" }}
+            className="absolute left-2 sm:left-3 top-2 bottom-2 w-px bg-gradient-to-b from-primary to-primary/20 origin-top"
+          />
+          <TiltCard>
+          <motion.article
+            initial="hidden"
+            whileInView="visible"
+            variants={revealVariants}
+            viewport={{ once: true, margin: "-60px" }}
+            className="surface-card surface-card-interactive rounded-2xl p-6 sm:p-8 md:p-10"
+          >
           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
@@ -56,7 +74,9 @@ export function Education() {
               </div>
             </div>
           </div>
-        </motion.article>
+          </motion.article>
+          </TiltCard>
+        </div>
       </div>
     </section>
   );

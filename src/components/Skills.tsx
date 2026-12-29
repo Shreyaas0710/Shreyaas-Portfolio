@@ -10,6 +10,8 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { staggerItemVariants, staggerVariants } from "@/lib/motion";
+import { TiltCard } from "./TiltCard";
 
 interface SkillCategory {
   title: string;
@@ -87,41 +89,59 @@ export function Skills() {
           subtitle="Core languages, frameworks, data tools, and APIs used across projects, internships, and academic coursework."
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5">
-          {SKILL_CATEGORIES.map((category, idx) => {
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          variants={staggerVariants}
+          viewport={{ once: true, margin: "-60px" }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5"
+        >
+          {SKILL_CATEGORIES.map((category) => {
             const Icon = category.icon;
             return (
-              <motion.div
+              <TiltCard
                 key={category.title}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.4, delay: idx * 0.05 }}
-                className={`surface-card surface-card-interactive rounded-2xl p-6 flex flex-col ${category.spanClass}`}
+                className={`h-full ${category.spanClass}`}
               >
+                <motion.div
+                  variants={staggerItemVariants}
+                  className="surface-card surface-card-interactive rounded-2xl p-6 flex flex-col h-full"
+                >
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <motion.div
+                    whileHover={{ rotate: -5, y: -2 }}
+                    transition={{ duration: 0.22 }}
+                    className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0"
+                  >
                     <Icon className="w-4 h-4" aria-hidden="true" />
-                  </div>
+                  </motion.div>
                   <h3 className="text-base font-display font-semibold text-foreground leading-snug">
                     {category.title}
                   </h3>
                 </div>
 
-                <ul className="flex flex-wrap gap-2">
+                <motion.ul
+                  initial="hidden"
+                  whileInView="visible"
+                  variants={staggerVariants}
+                  viewport={{ once: true, margin: "-30px" }}
+                  className="flex flex-wrap gap-2"
+                >
                   {category.skills.map((skill) => (
-                    <li
+                    <motion.li
                       key={skill}
+                      variants={staggerItemVariants}
                       className="skill-chip px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium"
                     >
                       {skill}
-                    </li>
+                    </motion.li>
                   ))}
-                </ul>
-              </motion.div>
+                </motion.ul>
+                </motion.div>
+              </TiltCard>
             );
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

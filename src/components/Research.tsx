@@ -2,6 +2,8 @@ import { motion } from "framer-motion";
 import { SectionHeading } from "./SectionHeading";
 import { BookOpen, ExternalLink, FileText } from "lucide-react";
 import { track } from "@vercel/analytics/react";
+import { revealVariants, staggerItemVariants, staggerVariants } from "@/lib/motion";
+import { TiltCard } from "./TiltCard";
 
 interface Publication {
   title: string;
@@ -55,14 +57,26 @@ export function Research() {
           subtitle="Peer-reviewed conference publications and published patent application."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {PUBLICATIONS.map((pub, idx) => (
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          variants={staggerVariants}
+          viewport={{ once: true, margin: "-80px" }}
+          className="relative grid grid-cols-1 lg:grid-cols-2 gap-6"
+        >
+          <motion.div
+            aria-hidden="true"
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: "left" }}
+            className="hidden lg:block absolute top-8 left-1/4 right-1/4 h-px bg-gradient-to-r from-primary/0 via-primary/30 to-primary/0"
+          />
+          {PUBLICATIONS.map((pub) => (
+            <TiltCard key={pub.doi} className="h-full">
             <motion.article
-              key={pub.doi}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.45, delay: idx * 0.08 }}
+              variants={staggerItemVariants}
               className="surface-card surface-card-interactive rounded-2xl p-6 sm:p-8 flex flex-col h-full"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -111,15 +125,16 @@ export function Research() {
                 </a>
               </div>
             </motion.article>
+            </TiltCard>
           ))}
-        </div>
+        </motion.div>
 
         {/* Patent Application Callout (Explicitly marked Published Application, NOT granted) */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial="hidden"
+          whileInView="visible"
+          variants={revealVariants}
           viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.4, delay: 0.12 }}
           className="mt-6 surface-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center gap-4 border-l-4 border-l-primary"
         >
           <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
