@@ -1,94 +1,126 @@
 import { motion } from "framer-motion";
 import { SectionHeading } from "./SectionHeading";
+import {
+  Code2,
+  Brain,
+  Globe,
+  BarChart3,
+  Database,
+  Map,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 
-const SKILL_CATEGORIES = [
+interface SkillCategory {
+  title: string;
+  icon: LucideIcon;
+  skills: string[];
+  spanClass: string;
+}
+
+const SKILL_CATEGORIES: SkillCategory[] = [
   {
-    title: "Languages",
-    skills: ["Python", "Java", "SQL"],
-    color: "cyan"
+    title: "Programming Languages",
+    icon: Code2,
+    skills: ["Python", "Java", "C++", "Go", "SQL", "JavaScript"],
+    spanClass: "lg:col-span-2",
   },
   {
-    title: "Frameworks",
-    skills: ["Django", "Streamlit", "REST APIs"],
-    color: "purple"
+    title: "Artificial Intelligence & Machine Learning",
+    icon: Brain,
+    skills: [
+      "PyTorch",
+      "TensorFlow",
+      "Scikit-learn",
+      "Machine Learning",
+      "Deep Learning fundamentals",
+      "Gemini API integration",
+    ],
+    spanClass: "lg:col-span-2",
   },
   {
-    title: "Tools",
-    skills: ["Git", "GitHub", "Power BI", "MySQL", "PostgreSQL", "VS Code"],
-    color: "blue"
+    title: "Web & Backend Development",
+    icon: Globe,
+    skills: ["Django", "Streamlit", "HTML", "CSS", "REST API integration"],
+    spanClass: "lg:col-span-2",
   },
   {
-    title: "Concepts",
-    skills: ["Machine Learning", "Geospatial Analytics", "Data Visualization", "Cloud APIs", "Full-Stack Development"],
-    color: "cyan"
-  }
+    title: "Data Science & Analytics",
+    icon: BarChart3,
+    skills: [
+      "Pandas",
+      "NumPy",
+      "Power BI",
+      "Microsoft Excel",
+      "Plotly",
+      "Data Processing",
+      "Exploratory Data Analysis",
+    ],
+    spanClass: "lg:col-span-3",
+  },
+  {
+    title: "Database Technologies",
+    icon: Database,
+    skills: ["MySQL"],
+    spanClass: "lg:col-span-3",
+  },
+  {
+    title: "Geospatial Technologies",
+    icon: Map,
+    skills: ["Mapbox", "Open-Meteo API", "SoilGrids API"],
+    spanClass: "lg:col-span-3",
+  },
+  {
+    title: "Developer Tools",
+    icon: Wrench,
+    skills: ["Git", "GitHub", "Visual Studio Code"],
+    spanClass: "md:col-span-2 lg:col-span-3",
+  },
 ];
 
 export function Skills() {
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const item = {
-    hidden: { opacity: 0, y: 20, scale: 0.9 },
-    show: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 300 } }
-  };
-
   return (
-    <section id="skills" className="py-24 relative bg-muted/30">
-      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading 
-          title="Technical Arsenal" 
-          subtitle="My toolkit for turning complex data into actionable insights and building robust applications." 
+    <section id="skills" className="py-20 md:py-24 relative section-alt">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          title="Technical Skills"
+          subtitle="Core languages, frameworks, data tools, and APIs used across projects, internships, and academic coursework."
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {SKILL_CATEGORIES.map((category, idx) => (
-            <motion.div
-              key={category.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.5, delay: idx * 0.1 }}
-              className="glass-card bg-card rounded-3xl p-8 border-t-4 shadow-sm border border-border"
-              style={{
-                borderTopColor: 
-                  category.color === 'cyan' ? 'var(--color-primary)' : 
-                  category.color === 'purple' ? 'var(--color-secondary)' : '#3b82f6'
-              }}
-            >
-              <h3 className="text-xl font-bold text-foreground mb-6 tracking-wide">{category.title}</h3>
-              
-              <motion.div 
-                variants={container}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true }}
-                className="flex flex-wrap gap-2"
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5">
+          {SKILL_CATEGORIES.map((category, idx) => {
+            const Icon = category.icon;
+            return (
+              <motion.div
+                key={category.title}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.4, delay: idx * 0.05 }}
+                className={`surface-card surface-card-interactive rounded-2xl p-6 flex flex-col ${category.spanClass}`}
               >
-                {category.skills.map(skill => (
-                  <motion.span
-                    key={skill}
-                    variants={item}
-                    className={`
-                      px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium border transition-all duration-300 hover:-translate-y-1 hover:shadow-md
-                      ${category.color === 'cyan' ? 'bg-cyan-500/10 border-cyan-500/30 text-cyan-700 dark:text-cyan-100' : ''}
-                      ${category.color === 'purple' ? 'bg-purple-500/10 border-purple-500/30 text-purple-700 dark:text-purple-100' : ''}
-                      ${category.color === 'blue' ? 'bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-100' : ''}
-                    `}
-                  >
-                    {skill}
-                  </motion.span>
-                ))}
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-base font-display font-semibold text-foreground leading-snug">
+                    {category.title}
+                  </h3>
+                </div>
+
+                <ul className="flex flex-wrap gap-2">
+                  {category.skills.map((skill) => (
+                    <li
+                      key={skill}
+                      className="skill-chip px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium"
+                    >
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
               </motion.div>
-            </motion.div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

@@ -1,135 +1,262 @@
 import { motion } from "framer-motion";
 import { SectionHeading } from "./SectionHeading";
-import { ArrowRight, Award } from "lucide-react";
+import { BookOpen, ExternalLink, Info } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { track } from "@vercel/analytics/react";
 
-const PROJECTS = [
+interface ProjectItem {
+  title: string;
+  category: string;
+  badge?: string;
+  description: string;
+  problem: string;
+  contribution: string;
+  features: string[];
+  technologies: string[];
+  codeUrl: string;
+  codeLabel?: string;
+  repoNote?: string;
+  publicationUrl?: string;
+  publicationLabel?: string;
+}
+
+const PROJECTS: ProjectItem[] = [
   {
-    title: "INGRION",
-    subtitle: "Indian Patent Published (2026)",
-    description: "Blockchain-based financial ecosystem offering DeFi, IPO/FPO, and smart contracts with ~9000 TPS. Features hybrid consensus model and robust KYC integration.",
-    tags: ["Go", "React", "Django", "Blockchain", "DeFi"],
-    color: "cyan"
+    title: "Auto-Pilot Data Visualisation Engine",
+    category: "AI-Assisted Data Application",
+    description:
+      "An AI-assisted data visualisation application that accepts CSV datasets and uses the Gemini API to generate interactive Streamlit dashboard code.",
+    problem:
+      "Turning unfamiliar CSV datasets into exploratory dashboards normally requires repetitive manual cleaning, plotting, and debugging code.",
+    contribution:
+      "Built the end-to-end Streamlit application integrating CSV ingestion, dataset processing, Gemini API code generation, and runtime error recovery.",
+    features: [
+      "CSV dataset upload and basic processing",
+      "AI-assisted dashboard code generation via Gemini API",
+      "Runtime error detection with code regeneration to fix detected errors",
+    ],
+    technologies: ["Python", "Streamlit", "Gemini API", "Pandas", "NumPy"],
+    codeUrl:
+      "https://github.com/Shreyaas0710/Auto-pilot-data-visualization-engine-powered-by-Gemini",
   },
   {
     title: "Geo-Potential Smart Land Analyzer",
-    subtitle: "IEEE Published (2025)",
-    description: "Geospatial platform combining climate and soil data for crop recommendation and renewable energy insights. Includes Mapbox dashboards and automated reporting.",
-    tags: ["Geospatial", "Python", "Data Science", "Mapbox"],
-    color: "purple"
+    category: "Geospatial Analytics & Web Platform",
+    badge: "IEEE Publication (Dec 2025)",
+    description:
+      "A geospatial land analysis application combining environmental, climate, and soil information to support crop recommendations and renewable energy insights.",
+    problem:
+      "Evaluating land suitability for agriculture or renewable energy often requires checking fragmented weather, soil, and mapping sources separately.",
+    contribution:
+      "Co-authored the research paper and contributed to integrating external geospatial APIs, interactive dashboards, and automated reporting workflows.",
+    features: [
+      "Geospatial climate and soil data integration",
+      "Crop recommendations and renewable energy insights",
+      "Interactive maps, dashboards, and automated PDF reporting",
+    ],
+    technologies: [
+      "Python",
+      "Django",
+      "JavaScript",
+      "Open-Meteo API",
+      "SoilGrids API",
+      "Mapbox",
+      "Plotly",
+    ],
+    codeUrl: "https://github.com/Shreyaas0710/GeoPotent-Smart-Land-Analysis-",
+    publicationUrl: "https://ieeexplore.ieee.org/document/11315533",
+    publicationLabel: "Read Publication (IEEE)",
   },
   {
-    title: "Auto-Pilot Data Visualization Engine",
-    subtitle: "Self-healing visualization",
-    description: "AI-powered tool that automatically converts raw CSV data into interactive dashboards utilizing the Gemini API. Automates complex analytical rendering.",
-    tags: ["Streamlit", "Gemini API", "Python", "AI"],
-    color: "blue"
+    title: "INGRION – Blockchain-Based Financial Transaction System",
+    category: "Blockchain & Distributed Systems",
+    badge: "Springer (2026) • Published Indian Patent Application",
+    description:
+      "A blockchain-based financial transaction ecosystem exploring decentralised financial services, smart-contract workflows, and hybrid consensus architecture.",
+    problem:
+      "Traditional financial settlement workflows involve multiple intermediaries, limited transparency, and complex compliance verification.",
+    contribution:
+      "Co-authored the Springer proceedings chapter and contributed to the system design, backend integration, and project implementation (project benchmark: ~9,000 TPS, not verified production throughput).",
+    features: [
+      "Financial transaction workflows and smart contracts",
+      "KYC integration and decentralised finance functionality",
+      "Hybrid consensus architecture with IPFS storage",
+      "Published Indian Patent Application (No. 202641003058 — not granted)",
+    ],
+    technologies: ["Go", "Blockchain", "Smart Contracts", "IPFS", "Django", "React"],
+    codeUrl: "https://github.com/Shreyaas0710/Ingrion-Defi-System",
+    publicationUrl: "https://link.springer.com/chapter/10.1007/978-3-032-28293-4_16",
+    publicationLabel: "Read Publication (Springer)",
   },
   {
-    title: "Library Usage Access Analytics",
-    subtitle: "Indira Gandhi Centre for Atomic Research (IGCAR) Real-time system",
-    description: "Django-based analytics dashboard providing real-time reporting, filtering, and actionable usage metrics for the digital library at IGCAR.",
-    tags: ["Django", "Dashboards", "Data Analytics"],
-    color: "cyan"
+    title: "Library Usage Access Analytics System",
+    category: "Web Analytics Application (IGCAR)",
+    description:
+      "A web-based analytics application developed during in-plant training at the Indira Gandhi Centre for Atomic Research (IGCAR) to support auditorium and eBook usage tracking.",
+    problem:
+      "Library administrators needed a centralized way to inspect auditorium and eBook usage records instead of working across disconnected raw logs.",
+    contribution:
+      "Built the Django web application, MySQL database integration, interactive analytics dashboards, and dynamic filtering features during May 2025 training.",
+    features: [
+      "Auditorium and eBook usage analytics",
+      "Interactive dashboards with dynamic filtering",
+      "MySQL database integration and reporting functionality",
+    ],
+    technologies: ["Python", "Django", "MySQL"],
+    codeUrl:
+      "https://github.com/Shreyaas0710/Library-Usage-Access-Analytics-System-",
   },
   {
-    title: "Menu Optimization System",
-    subtitle: "Business Intelligence",
-    description: "Implemented a data-driven menu insights system utilizing Power BI and advanced SQL to optimize offerings and drastically improve margins.",
-    tags: ["Power BI", "SQL", "Analytics"],
-    color: "purple"
-  }
+    title: "Menu Optimisation System",
+    category: "Data Analytics & Business Intelligence",
+    description:
+      "A data-driven project using seasonal and regional food insights to support menu analysis and decision-making.",
+    problem:
+      "Planning menu offerings across seasons and regions benefits from structured comparison of historical food patterns and regional preferences.",
+    contribution:
+      "Structured the data preparation, SQL-based analysis, and visual reporting approach for exploring seasonal and regional food insights.",
+    features: [
+      "Data preparation and SQL-based analysis",
+      "Business intelligence dashboards and data visualisation",
+      "Decision-support insights on seasonal and regional patterns",
+    ],
+    technologies: ["Python", "SQL", "Power BI", "Excel"],
+    codeUrl: "https://github.com/Shreyaas0710/menu-optimization-powerbi",
+    codeLabel: "View Repository",
+    repoNote:
+      "Note: The public GitHub repository currently contains an overview README file; project source files and workbook are pending upload.",
+  },
 ];
-const CODE_LINKS: Record<string, string> = {
-  "INGRION": "https://github.com/Shreyaas0710/Ingrion-Defi-System",
-  "Auto-Pilot Data Visualization Engine": "https://github.com/Shreyaas0710/Auto-pilot-data-visualization-engine-powered-by-Gemini",
-  "Geo-Potential Smart Land Analyzer": "https://github.com/Shreyaas0710/GeoPotent-Smart-Land-Analysis-",
-  "Library Usage Access Analytics": "https://github.com/Shreyaas0710/Library-Usage-Access-Analytics-System-"
-};
 
 export function Projects() {
   return (
-    <section id="projects" className="py-24 relative bg-background">
-      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading 
-          title="Featured Projects" 
-          subtitle="A showcase of AI engines, high-TPS blockchain ecosystems, and data analytics dashboards." 
+    <section id="projects" className="py-20 md:py-24 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          title="Featured Projects"
+          subtitle="Selected software, AI-assisted, geospatial, blockchain, and data analytics projects with repository and publication links."
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {PROJECTS.map((project, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: idx * 0.1 }}
-              className="group relative glass-card bg-card border border-border rounded-3xl p-8 overflow-hidden hover:-translate-y-2 transition-transform duration-300"
-            >
-              {/* Hover Glow Background */}
-              <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none bg-gradient-to-br 
-                ${project.color === 'cyan' ? 'from-cyan-500/10 to-transparent' : ''}
-                ${project.color === 'purple' ? 'from-purple-500/10 to-transparent' : ''}
-                ${project.color === 'blue' ? 'from-blue-500/10 to-transparent' : ''}
-              `} />
-              
-              <div className="relative z-10 flex flex-col h-full">
-                {project.subtitle.includes("Published") && (
-                  <div className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-green-600 dark:text-green-400">
-                    <Award className="w-4 h-4" /> Published Research / Patent
-                  </div>
-                )}
-                
-                <h3 className={`text-2xl font-bold mb-1 transition-colors duration-300
-                  ${project.color === 'cyan' ? 'group-hover:text-cyan-500' : ''}
-                  ${project.color === 'purple' ? 'group-hover:text-purple-500' : ''}
-                  ${project.color === 'blue' ? 'group-hover:text-blue-500' : ''}
-                `}>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {PROJECTS.map((project, idx) => {
+            const isLastOdd = PROJECTS.length % 2 === 1 && idx === PROJECTS.length - 1;
+            return (
+              <motion.article
+                key={project.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.45, delay: (idx % 2) * 0.06 }}
+                className={`surface-card surface-card-interactive rounded-2xl p-6 sm:p-8 flex flex-col h-full ${
+                  isLastOdd ? "lg:col-span-2" : ""
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                    {project.category}
+                  </span>
+                  {project.badge && (
+                    <span className="skill-chip inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
+                      {project.badge}
+                    </span>
+                  )}
+                </div>
+
+                <h3 className="text-xl sm:text-2xl font-display font-bold text-foreground leading-snug">
                   {project.title}
                 </h3>
-                
-                <p className="text-[13px] text-muted-foreground font-mono mb-4">{project.subtitle}</p>
-                
-                <p className="text-foreground/80 mb-8 flex-grow leading-relaxed">
+
+                <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
                   {project.description}
                 </p>
-                
-                <div className="flex flex-wrap gap-2 mb-8">
-                  {project.tags.map(tag => (
-                    <span key={tag} className="px-3 py-1 rounded-full bg-muted border border-border text-xs font-medium text-muted-foreground">
-                      {tag}
+
+                <div
+                  className={`mt-5 grid gap-4 text-sm ${
+                    isLastOdd ? "md:grid-cols-3" : "grid-cols-1"
+                  }`}
+                >
+                  <div>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
+                      Problem
+                    </h4>
+                    <p className="text-muted-foreground leading-relaxed">
+                      {project.problem}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1">
+                      My Contribution
+                    </h4>
+                    <p className="text-muted-foreground leading-relaxed">
+                      {project.contribution}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1.5">
+                      Key Features
+                    </h4>
+                    <ul className="space-y-1 text-muted-foreground list-disc pl-4 marker:text-primary/70">
+                      {project.features.map((feat) => (
+                        <li key={feat} className="leading-relaxed">
+                          {feat}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {project.repoNote && (
+                  <div className="mt-4 flex items-start gap-2 rounded-lg bg-muted/70 border border-border px-3.5 py-2.5 text-xs text-muted-foreground leading-relaxed">
+                    <Info className="w-4 h-4 shrink-0 mt-0.5 text-primary" aria-hidden="true" />
+                    <span>{project.repoNote}</span>
+                  </div>
+                )}
+
+                <div className="mt-6 mb-6 flex flex-wrap gap-2">
+                  {project.technologies.map((tech) => (
+                    <span
+                      key={tech}
+                      className="skill-chip px-2.5 py-1 rounded-md text-xs font-medium"
+                    >
+                      {tech}
                     </span>
                   ))}
                 </div>
 
-                <div className="flex items-center gap-4 pt-4 border-t border-border mt-auto">
-                  {project.title !== "Menu Optimization System" ? (
+                <div className="pt-5 border-t border-border flex flex-wrap items-center gap-3 mt-auto">
+                  <a
+                    href={project.codeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => track("project_click", { project: project.title })}
+                    className="btn-secondary-surface inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold hover:text-primary transition-colors"
+                  >
+                    <FaGithub className="w-4 h-4" aria-hidden="true" />
+                    <span>{project.codeLabel ?? "View Code"}</span>
+                    <ExternalLink className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
+                  </a>
+
+                  {project.publicationUrl && (
                     <a
-                      href={CODE_LINKS[project.title] ?? "#"}
+                      href={project.publicationUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => track("project_click", { project: project.title })}
-                      className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-cyan-500 transition-colors"
+                      onClick={() =>
+                        track("publication_click", { project: project.title })
+                      }
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
                     >
-                      <FaGithub className="w-4 h-4" /> Code
+                      <BookOpen className="w-4 h-4" aria-hidden="true" />
+                      <span>{project.publicationLabel ?? "Read Publication"}</span>
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                     </a>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => track("project_click", { project: project.title })}
-                      className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-cyan-500 transition-colors"
-                    >
-                      <FaGithub className="w-4 h-4" /> Code
-                    </button>
                   )}
-                  <div className={`ml-auto w-10 h-10 rounded-full flex items-center justify-center bg-muted border border-border group-hover:bg-foreground text-foreground group-hover:text-background transition-all duration-300`}>
-                    <ArrowRight className="w-5 h-5 group-hover:-rotate-45 transition-transform duration-300" />
-                  </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
+              </motion.article>
+            );
+          })}
         </div>
       </div>
     </section>

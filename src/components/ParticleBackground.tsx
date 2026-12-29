@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Particles, { initParticlesEngine } from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim";
+import { useTheme } from "./ThemeProvider";
 
 interface ParticleBackgroundProps {
   id?: string;
@@ -8,8 +9,21 @@ interface ParticleBackgroundProps {
 
 export function ParticleBackground({ id = "tsparticles" }: ParticleBackgroundProps) {
   const [init, setInit] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const { theme } = useTheme();
 
   useEffect(() => {
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(motionQuery.matches);
+
+    const handleChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    motionQuery.addEventListener("change", handleChange);
+    return () => motionQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+
     let active = true;
     initParticlesEngine(async (engine) => {
       await loadSlim(engine);
@@ -21,11 +35,13 @@ export function ParticleBackground({ id = "tsparticles" }: ParticleBackgroundPro
     return () => {
       active = false;
     };
-  }, []);
+  }, [reducedMotion]);
 
-  if (!init) {
+  if (!init || reducedMotion) {
     return null;
   }
+
+  const isDark = theme === "dark";
 
   return (
     <Particles
@@ -34,62 +50,40 @@ export function ParticleBackground({ id = "tsparticles" }: ParticleBackgroundPro
       style={{ zIndex: 0 }}
       options={{
         background: {
-          color: {
-            value: "transparent",
-          },
+          color: { value: "transparent" },
         },
-        fpsLimit: 60,
+        fpsLimit: 30,
         interactivity: {
           events: {
-            onHover: {
-              enable: true,
-              mode: "slow",
-            },
-          },
-          modes: {
-            slow: {
-              factor: 3,
-              radius: 200,
-            },
+            onHover: { enable: false },
           },
         },
         particles: {
           color: {
-            value: ["#00ffff", "#8a2be2", "#ffffff"],
+            value: isDark ? ["#22d3ee", "#818cf8", "#94a3b8"] : ["#0f6d7f", "#475569", "#94a3b8"],
           },
           links: {
-            color: "#ffffff",
-            distance: 150,
+            color: isDark ? "#94a3b8" : "#64748b",
+            distance: 140,
             enable: true,
-            opacity: 0.08,
+            opacity: isDark ? 0.06 : 0.055,
             width: 1,
           },
           move: {
             direction: "none",
             enable: true,
-            outModes: {
-              default: "bounce",
-            },
+            outModes: { default: "out" },
             random: true,
-            speed: 0.4,
+            speed: 0.25,
             straight: false,
           },
           number: {
-            density: {
-              enable: true,
-              width: 800,
-            },
-            value: 50,
+            density: { enable: true, width: 1100 },
+            value: 26,
           },
-          opacity: {
-            value: 0.25,
-          },
-          shape: {
-            type: "circle",
-          },
-          size: {
-            value: { min: 1, max: 3 },
-          },
+          opacity: { value: isDark ? 0.16 : 0.09 },
+          shape: { type: "circle" },
+          size: { value: { min: 1, max: 2 } },
         },
         detectRetina: true,
       }}

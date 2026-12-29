@@ -1,150 +1,281 @@
 import { useState, useRef } from "react";
-import { motion } from "framer-motion";
 import { SectionHeading } from "./SectionHeading";
-import { Mail, Phone, Send } from "lucide-react";
+import { Mail, Globe, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
-import emailjs from '@emailjs/browser';
+import emailjs from "@emailjs/browser";
 import { track } from "@vercel/analytics/react";
 
-export function Contact() {
-  const form = useRef<HTMLFormElement>(null);
-  const [isSending, setIsSending] = useState(false);
-  const [statusMsg, setStatusMsg] = useState("");
+const EMAILJS_SERVICE_ID = "service_3wygfvk";
+const EMAILJS_TEMPLATE_ID = "template_mjjev05";
+const EMAILJS_PUBLIC_KEY = "yuQOwu-vHwA_ZTenq";
 
-  const sendEmail = (e: React.FormEvent) => {
+interface FormStatus {
+  type: "success" | "error";
+  message: string;
+}
+
+export function Contact() {
+  const formRef = useRef<HTMLFormElement>(null);
+  const [isSending, setIsSending] = useState(false);
+  const [status, setStatus] = useState<FormStatus | null>(null);
+
+  const sendEmail = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!form.current) return;
+    const form = formRef.current;
+    if (!form) return;
+
+    const formData = new FormData(form);
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
+    const message = String(formData.get("message") ?? "").trim();
+
+    if (!name || !email || !message) {
+      setStatus({
+        type: "error",
+        message: "Please fill in your name, email address, and message.",
+      });
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setStatus({
+        type: "error",
+        message: "Please enter a valid email address.",
+      });
+      return;
+    }
+
+    if (message.length < 10) {
+      setStatus({
+        type: "error",
+        message: "Please write a message of at least 10 characters.",
+      });
+      return;
+    }
 
     track("contact_click", { method: "form" });
     setIsSending(true);
-    setStatusMsg("");
+    setStatus(null);
 
-    emailjs.sendForm(
-      'service_3wygfvk', 
-      'template_mjjev05', 
-      form.current, 
-      'yuQOwu-vHwA_ZTenq'
-    )
-      .then((result) => {
-          setStatusMsg("Message sent successfully!");
-          setIsSending(false);
-          form.current?.reset();
-      }, (error) => {
-          console.error(error.text);
-          setStatusMsg("Failed to send the message, please try again.");
-          setIsSending(false);
+    try {
+      await emailjs.sendForm(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        form,
+        EMAILJS_PUBLIC_KEY
+      );
+      setStatus({
+        type: "success",
+        message: "Thank you — your message has been sent successfully.",
       });
+      form.reset();
+    } catch (error) {
+      console.error("EmailJS submission failed:", error);
+      setStatus({
+        type: "error",
+        message:
+          "Unable to send your message right now. Please try again or email me directly at 05shreyaas@gmail.com.",
+      });
+    } finally {
+      setIsSending(false);
+    }
   };
-  return (
-    <section id="contact" className="py-24 relative overflow-hidden bg-background">
-      {/* Background glow */}
-      <div className="absolute bottom-[-200px] right-[-200px] w-[600px] h-[600px] bg-cyan-500/10 blur-[120px] rounded-full pointer-events-none" />
-      
-      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="glass-card bg-card border border-border rounded-[3rem] p-8 md:p-16 shadow-lg relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-400 via-purple-500 to-blue-500" />
-          
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24">
-            <div>
-              <SectionHeading 
-                title="Let's Connect" 
-                subtitle="Open to new opportunities, collaborations, and exciting challenges." 
-              />
-              
-              <div className="space-y-8 mt-12">
-                <a
-                  href="mailto:05shreyaas@gmail.com"
-                  onClick={() => track("contact_click", { method: "email" })}
-                  className="flex items-center gap-6 group"
-                >
-                  <div className="w-14 h-14 rounded-full glass-card border border-border bg-muted flex items-center justify-center group-hover:scale-110 group-hover:border-cyan-400 transition-all duration-300">
-                    <Mail className="w-6 h-6 text-muted-foreground group-hover:text-cyan-500 transition-colors" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground font-mono uppercase tracking-wider mb-1">Email</p>
-                    <p className="text-lg font-medium text-foreground group-hover:text-cyan-500 transition-colors">05shreyaas@gmail.com</p>
-                  </div>
-                </a>
-                
-                <a
-                  href="tel:+919444881062"
-                  onClick={() => track("contact_click", { method: "phone" })}
-                  className="flex items-center gap-6 group"
-                >
-                  <div className="w-14 h-14 rounded-full glass-card border border-border bg-muted flex items-center justify-center group-hover:scale-110 group-hover:border-purple-400 transition-all duration-300">
-                    <Phone className="w-6 h-6 text-muted-foreground group-hover:text-purple-500 transition-colors" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground font-mono uppercase tracking-wider mb-1">Phone</p>
-                    <p className="text-lg font-medium text-foreground group-hover:text-purple-500 transition-colors">+91 9444881062</p>
-                  </div>
-                </a>
-              </div>
 
-              <div className="flex gap-4 mt-12">
-                <a 
-                  href="https://github.com/Shreyaas0710" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  onClick={() => track("github_click", { location: "contact" })}
-                  className="w-12 h-12 rounded-full border border-border bg-muted flex items-center justify-center hover:bg-foreground hover:text-background text-foreground transition-all duration-300"
-                >
-                  <FaGithub className="w-5 h-5" />
-                </a>
-                <a 
-                  href="https://www.linkedin.com/in/shreyaas0710" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  onClick={() => track("linkedin_click", { location: "contact" })}
-                  className="w-12 h-12 rounded-full border border-border bg-muted flex items-center justify-center hover:bg-blue-600 hover:text-white text-foreground hover:border-transparent transition-all duration-300"
-                >
-                  <FaLinkedin className="w-5 h-5" />
-                </a>
-              </div>
+  return (
+    <section id="contact" className="py-20 md:py-24 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="surface-card rounded-2xl p-6 sm:p-10 lg:p-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            {/* Contact Information */}
+            <div className="lg:col-span-5">
+              <SectionHeading
+                title="Contact"
+                subtitle="Open to roles, research collaborations, academic inquiries, and project discussions."
+              />
+
+              <ul className="space-y-4">
+                <li>
+                  <a
+                    href="mailto:05shreyaas@gmail.com"
+                    onClick={() => track("contact_click", { method: "email" })}
+                    className="flex items-center gap-4 p-3 rounded-xl border border-transparent hover:border-border hover:bg-muted/60 transition-colors group"
+                  >
+                    <div className="w-11 h-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <Mail className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        Email
+                      </p>
+                      <p className="text-sm sm:text-base font-medium text-foreground group-hover:text-primary transition-colors break-all">
+                        05shreyaas@gmail.com
+                      </p>
+                    </div>
+                  </a>
+                </li>
+
+                <li>
+                  <a
+                    href="https://www.linkedin.com/in/shreyaas0710/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => track("linkedin_click", { location: "contact" })}
+                    className="flex items-center gap-4 p-3 rounded-xl border border-transparent hover:border-border hover:bg-muted/60 transition-colors group"
+                  >
+                    <div className="w-11 h-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <FaLinkedin className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        LinkedIn
+                      </p>
+                      <p className="text-sm sm:text-base font-medium text-foreground group-hover:text-primary transition-colors break-all">
+                        linkedin.com/in/shreyaas0710
+                      </p>
+                    </div>
+                  </a>
+                </li>
+
+                <li>
+                  <a
+                    href="https://github.com/Shreyaas0710"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => track("github_click", { location: "contact" })}
+                    className="flex items-center gap-4 p-3 rounded-xl border border-transparent hover:border-border hover:bg-muted/60 transition-colors group"
+                  >
+                    <div className="w-11 h-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <FaGithub className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        GitHub
+                      </p>
+                      <p className="text-sm sm:text-base font-medium text-foreground group-hover:text-primary transition-colors break-all">
+                        github.com/Shreyaas0710
+                      </p>
+                    </div>
+                  </a>
+                </li>
+
+                <li>
+                  <a
+                    href="https://shreyaas-portfolio.vercel.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-4 p-3 rounded-xl border border-transparent hover:border-border hover:bg-muted/60 transition-colors group"
+                  >
+                    <div className="w-11 h-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <Globe className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        Portfolio
+                      </p>
+                      <p className="text-sm sm:text-base font-medium text-foreground group-hover:text-primary transition-colors break-all">
+                        shreyaas-portfolio.vercel.app
+                      </p>
+                    </div>
+                  </a>
+                </li>
+              </ul>
+
+              <p className="mt-6 text-xs text-muted-foreground leading-relaxed">
+                Location: India • Response via email is typically fastest.
+              </p>
             </div>
 
-            {/* Simulated Contact Form (Static) */}
-            <div className="bg-muted/30 border border-border rounded-3xl p-8">
-              <h3 className="text-2xl font-display font-bold text-foreground mb-6">Send a Message</h3>
-              <form ref={form} className="space-y-4" onSubmit={sendEmail}>
-                <div>
-                  <input 
-                    type="text" 
-                    name="name"
-                    required
-                    placeholder="Your Name" 
-                    className="w-full bg-card border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all"
-                  />
+            {/* Contact Form */}
+            <div className="lg:col-span-7 bg-[#f4f2ec] dark:bg-muted/40 border border-border rounded-2xl p-6 sm:p-8">
+              <h3 className="text-xl sm:text-2xl font-display font-bold text-foreground mb-2">
+                Send a Message
+              </h3>
+              <p className="text-sm text-muted-foreground mb-6">
+                Messages are delivered directly via EmailJS. You can also reach out
+                by email at any time.
+              </p>
+
+              <form ref={formRef} className="space-y-4" onSubmit={sendEmail} noValidate>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="block text-sm font-medium text-foreground mb-1.5"
+                    >
+                      Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      name="name"
+                      required
+                      autoComplete="name"
+                      placeholder="Your name"
+                      className="w-full bg-card border border-border rounded-xl px-4 py-2.5 text-sm sm:text-base text-foreground placeholder:text-muted-foreground focus:border-primary transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="block text-sm font-medium text-foreground mb-1.5"
+                    >
+                      Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      name="email"
+                      required
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      className="w-full bg-card border border-border rounded-xl px-4 py-2.5 text-sm sm:text-base text-foreground placeholder:text-muted-foreground focus:border-primary transition-colors"
+                    />
+                  </div>
                 </div>
+
                 <div>
-                  <input 
-                    type="email" 
-                    name="email"
-                    required
-                    placeholder="Your Email" 
-                    className="w-full bg-card border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all"
-                  />
-                </div>
-                <div>
-                  <textarea 
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-sm font-medium text-foreground mb-1.5"
+                  >
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
                     name="message"
                     required
-                    placeholder="Your Message" 
-                    rows={4}
-                    className="w-full bg-card border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all resize-none"
+                    rows={5}
+                    placeholder="Write your message here..."
+                    className="w-full bg-card border border-border rounded-xl px-4 py-2.5 text-sm sm:text-base text-foreground placeholder:text-muted-foreground focus:border-primary transition-colors resize-y"
                   />
                 </div>
-                {statusMsg && (
-                  <p className={`text-sm ${statusMsg.includes('successfully') ? 'text-green-500' : 'text-red-500'}`}>
-                    {statusMsg}
-                  </p>
+
+                {status && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className={`flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm border ${
+                      status.type === "success"
+                        ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                        : "bg-destructive/10 border-destructive/30 text-destructive"
+                    }`}
+                  >
+                    {status.type === "success" ? (
+                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    )}
+                    <span>{status.message}</span>
+                  </div>
                 )}
-                <button 
+
+                <button
                   type="submit"
                   disabled={isSending}
-                  className="w-full bg-foreground text-background font-bold rounded-xl px-4 py-4 flex items-center justify-center gap-2 hover:bg-cyan-500 hover:text-white hover:shadow-lg transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm sm:text-base font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <Send className="w-5 h-5" /> {isSending ? "Sending..." : "Send Message"}
+                  <Send className="w-4 h-4" aria-hidden="true" />
+                  <span>{isSending ? "Sending..." : "Send Message"}</span>
                 </button>
               </form>
             </div>

@@ -1,3 +1,5 @@
 <svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+  <rect width="180" height="180" rx="36" fill="#0f172a"/>
+  <rect x="6" y="6" width="168" height="168" rx="30" stroke="#06b6d4" stroke-opacity="0.35" stroke-width="4"/>
+  <text x="90" y="114" text-anchor="middle" fill="#f8fafc" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="78" letter-spacing="-4">SS<tspan fill="#22d3ee">.</tspan></text>
 </svg>

@@ -4,93 +4,126 @@ import { Briefcase, Calendar } from "lucide-react";
 
 interface ExperienceItem {
   role: string;
-  company: string;
-  subtitle?: string;
-  date: string;
-  description: string;
-  color: "cyan" | "purple";
+  organization: string;
+  department?: string;
+  period: string;
+  type: string;
   isCurrent?: boolean;
+  highlights: string[];
 }
 
 const EXPERIENCES: ExperienceItem[] = [
   {
-    role: "Technical Intern — AI/Data",
-    company: "National e-Governance Division (NeGD)",
-    subtitle: "Ministry of Electronics & Information Technology (MeitY), Government of India",
-    date: "July 2026 – Present",
-    description: "Contributing to the development and enhancement of a Government of India web platform as part of the AI/Data technical team. Supporting data-driven application development and implementation for e-governance requirements.",
-    color: "cyan",
-    isCurrent: true
+    role: "Technical Intern – AI/Data",
+    organization: "National e-Governance Division (NeGD)",
+    department: "Ministry of Electronics and Information Technology (MeitY), Government of India",
+    period: "July 2026 – Present",
+    type: "Internship",
+    isCurrent: true,
+    highlights: [
+      "Contributing to data ingestion and data processing workflows for e-governance applications.",
+      "Performing data analysis and statistical visualisation of ingested datasets.",
+      "Supporting work involving AI-related data and e-governance application requirements.",
+    ],
   },
   {
-    role: "In-Plant Trainee — Web Development",
-    company: "Indira Gandhi Centre for Atomic Research (IGCAR)",
-    date: "May 2025",
-    description: "Built a Django web application for auditorium and eBook analytics. Developed real-time interactive dashboards with built-in data filtering capabilities.",
-    color: "purple"
+    role: "In-Plant Trainee – Web Development",
+    organization: "Indira Gandhi Centre for Atomic Research (IGCAR)",
+    period: "May 2025",
+    type: "In-Plant Training",
+    highlights: [
+      "Developed a Library Usage Access Analytics System using Python, Django, and MySQL.",
+      "Implemented application functionality for auditorium and eBook usage analytics.",
+      "Built analytical dashboards with dynamic filtering capabilities for library administrators.",
+    ],
   },
   {
-    role: "Data Science & ML Intern",
-    company: "YBI Foundation",
-    date: "May 2024",
-    description: "Worked on comprehensive machine learning pipelines using scikit-learn and pandas. Successfully implemented classification, regression models, and extensive feature engineering.",
-    color: "cyan"
-  }
+    role: "Data Science & Machine Learning Intern",
+    organization: "YBI Foundation",
+    period: "May 2024",
+    type: "Internship",
+    highlights: [
+      "Completed Python-based data science and machine learning tasks using Pandas and Scikit-learn.",
+      "Worked on data preprocessing, model training, and evaluation workflows.",
+    ],
+  },
 ];
 
 export function Experience() {
   return (
-    <section id="experience" className="py-24 relative bg-muted/10">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading title="Experience" />
+    <section id="experience" className="py-20 md:py-24 relative">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          title="Experience"
+          subtitle="Internships and technical training across government, research, and data science environments."
+        />
 
-        <div className="relative pl-8 md:pl-0">
-          {/* Timeline Line */}
-          <div className="absolute left-[39px] md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-cyan-500 via-purple-500 to-transparent md:-translate-x-1/2 rounded-full opacity-30" />
+        <div className="relative">
+          {/* Vertical Timeline Rail */}
+          <div
+            aria-hidden="true"
+            className="absolute left-3.5 md:left-4 top-2 bottom-2 w-px bg-border"
+          />
 
-          <div className="space-y-12">
+          <div className="space-y-8">
             {EXPERIENCES.map((exp, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 30 }}
+              <motion.article
+                key={exp.role}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.6 }}
-                className={`relative flex flex-col md:flex-row items-start md:items-center ${idx % 2 === 0 ? 'md:flex-row-reverse' : ''}`}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.45, delay: idx * 0.08 }}
+                className="relative pl-11 md:pl-14"
               >
-                {/* Timeline Dot */}
-                <div className={`absolute left-[-47px] md:left-1/2 w-5 h-5 rounded-full border-4 border-background md:-translate-x-1/2 z-10 ${exp.color === 'cyan' ? 'shadow-[0_0_15px_rgba(0,255,255,0.5)]' : 'shadow-[0_0_15px_rgba(168,85,247,0.5)]'}`}
-                     style={{ backgroundColor: exp.color === 'cyan' ? 'var(--color-primary)' : 'var(--color-secondary)' }}
+                {/* Timeline Marker */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-1.5 md:left-2 top-6 w-4 h-4 rounded-full border-2 border-background ${
+                    exp.isCurrent ? "bg-primary ring-4 ring-primary/15" : "bg-muted-foreground/60"
+                  }`}
                 />
 
-                {/* Content Card */}
-                <div className={`w-full md:w-[calc(50%-40px)] bg-card border-border p-6 rounded-2xl border ${exp.color === 'cyan' ? 'hover:border-cyan-500/50 hover:shadow-[0_0_30px_rgba(0,255,255,0.1)]' : 'hover:border-purple-500/50 hover:shadow-[0_0_30px_rgba(168,85,247,0.1)]'} transition-all duration-300`}>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Briefcase className={`w-5 h-5 flex-shrink-0 ${exp.color === 'cyan' ? 'text-cyan-500' : 'text-purple-500'}`} />
-                    <h3 className="text-xl font-bold text-foreground leading-tight">{exp.role}</h3>
-                  </div>
-                  <h4 className={`text-lg font-medium text-muted-foreground ${exp.subtitle ? 'mb-1' : 'mb-4'}`}>{exp.company}</h4>
-                  {exp.subtitle && (
-                    <p className="text-xs text-muted-foreground/80 mb-4 leading-snug">{exp.subtitle}</p>
-                  )}
-                  
-                  <div className="flex items-center gap-2 flex-wrap mb-4">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground font-mono bg-muted px-3 py-1 rounded-md border border-border/40">
-                      <Calendar className="w-4 h-4 inline pb-0.5" /> {exp.date}
+                <div className="surface-card surface-card-interactive rounded-2xl p-6 sm:p-7">
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2 text-primary mb-1.5">
+                        <Briefcase className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span className="text-xs font-semibold uppercase tracking-wider">
+                          {exp.type}
+                        </span>
+                        {exp.isCurrent && (
+                          <span className="ml-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary border border-primary/25">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
+                            Current
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-xl font-display font-bold text-foreground">
+                        {exp.role}
+                      </h3>
+                      <p className="text-sm sm:text-base font-medium text-foreground/90 mt-1">
+                        {exp.organization}
+                      </p>
+                      {exp.department && (
+                        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                          {exp.department}
+                        </p>
+                      )}
                     </div>
-                    {exp.isCurrent && (
-                      <span className="px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 rounded-md flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                        CURRENT
-                      </span>
-                    )}
+
+                    <div className="skill-chip inline-flex items-center gap-2 self-start px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted-foreground whitespace-nowrap">
+                      <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{exp.period}</span>
+                    </div>
                   </div>
-                  
-                  <p className="text-muted-foreground leading-relaxed">
-                    {exp.description}
-                  </p>
+
+                  <ul className="mt-5 space-y-2 text-sm sm:text-base text-muted-foreground leading-relaxed list-disc pl-5 marker:text-primary/70">
+                    {exp.highlights.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
                 </div>
-              </motion.div>
+              </motion.article>
             ))}
           </div>
         </div>
@@ -98,4 +131,3 @@ export function Experience() {
     </section>
   );
 }
-
